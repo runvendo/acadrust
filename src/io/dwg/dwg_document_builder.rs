@@ -7271,11 +7271,9 @@ impl DwgDocumentBuilder {
                                         legacy_context,
                                     )
                                 } else {
+                                    // ODA's R2010 layout, with its file-to-extension-dictionary bit.
                                     let has_file_to_extension_dictionary =
-                                        read_context_file_dictionary_flag(
-                                            &mut reader,
-                                            self.obj_reader.version(),
-                                        );
+                                        !self.obj_reader.version().r2010_plus() || reader.read_bit();
                                     let is_default = reader.read_bit();
                                     let scale = reader.read_handle();
                                     let context =

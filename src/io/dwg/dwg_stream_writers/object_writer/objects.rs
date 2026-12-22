@@ -2329,8 +2329,15 @@ impl<'a> DwgObjectWriter<'a> {
         );
 
         // AcDbObjectContextData base: AutoCAD writes the class version and the
-        // default flag only, never ODA's R2010 file-to-extension-dictionary bit.
+        // default flag only. An MLeader record read in ODA's R2010 layout keeps
+        // its file-to-extension-dictionary bit.
         self.writer.write_bit_short(obj.class_version);
+        if self.version.r2010_plus()
+            && matches!(obj.kind, ObjectContextKind::MLeader(_))
+            && !obj.uses_legacy_mleader_context_base
+        {
+            self.writer.write_bit(obj.has_file_to_extension_dictionary);
+        }
         self.writer.write_bit(obj.is_default);
 
         // AcDbAnnotScaleObjectContextData: first object-specific handle.
